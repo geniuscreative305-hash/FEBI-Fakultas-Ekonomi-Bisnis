@@ -1,8 +1,8 @@
-import DOMPurify from 'isomorphic-dompurify';
+import sanitize from 'sanitize-html';
 
 export function sanitizeHtml(dirtyHtml: string): string {
-  return DOMPurify.sanitize(dirtyHtml, {
-    ALLOWED_TAGS: [
+  return sanitize(dirtyHtml || '', {
+    allowedTags: [
       'h1',
       'h2',
       'h3',
@@ -10,7 +10,9 @@ export function sanitizeHtml(dirtyHtml: string): string {
       'p',
       'br',
       'strong',
+      'b',
       'em',
+      'i',
       'u',
       'ul',
       'ol',
@@ -24,7 +26,14 @@ export function sanitizeHtml(dirtyHtml: string): string {
       'tr',
       'th',
       'td',
+      'div',
+      'span',
     ],
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'class'],
+    allowedAttributes: {
+      a: ['href', 'target', 'rel', 'class'],
+      img: ['src', 'alt', 'class', 'width', 'height'],
+      '*': ['class'],
+    },
+    allowedSchemes: ['http', 'https', 'mailto', 'tel'],
   });
 }

@@ -132,3 +132,35 @@ export interface HoneypotLogRow {
 }
 
 export type SiteSettingsMap = Record<string, string>;
+
+export type DynamicPageStatus = 'published' | 'draft';
+
+export interface DynamicPageRow {
+  id: number;
+  title: string;
+  slug: string;
+  content: string;
+  banner_url: string | null;
+  status: DynamicPageStatus;
+  created_at: Date | string;
+  updated_at: Date | string;
+}
+
+export type MenuTargetType = 'page' | 'prodi' | 'post_category' | 'internal' | 'custom';
+
+export interface NavigationMenuRow {
+  id: number;
+  label: string;
+  url: string;
+  target_type: MenuTargetType;
+  parent_id: number | null;
+  order_index: number;
+  is_active: boolean | number;
+  open_in_new_tab: boolean | number;
+  created_at?: Date | string;
+  updated_at?: Date | string;
+}
+
+export interface NavigationMenuNode extends NavigationMenuRow {
+  children: NavigationMenuNode[];
+}

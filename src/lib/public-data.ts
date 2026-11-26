@@ -2,9 +2,12 @@ import { query } from './db';
 import type {
   CategoryRow,
   DocumentRow,
+  DynamicPageRow,
   EventRow,
   GalleryRow,
   LecturerRow,
+  NavigationMenuNode,
+  NavigationMenuRow,
   PageRow,
   PostRow,
   ProgramRow,
@@ -277,5 +280,56 @@ export async function getPostBySlug(slug: string): Promise<PostRow | null> {
     return rows[0] || null;
   } catch {
     return null;
+  }
+}
+
+export async function getDynamicPageBySlug(slug: string): Promise<DynamicPageRow | null> {
+  try {
+    const rows = await query<DynamicPageRow>(
+      "SELECT * FROM pages WHERE slug = $1 AND status = 'published' LIMIT 1",
+      [slug]
+    );
+    return rows[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getDynamicPages(): Promise<DynamicPageRow[]> {
+  try {
+    return await query<DynamicPageRow>(
+      "SELECT * FROM pages WHERE status = 'published' ORDER BY title ASC"
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function getNavigationMenusTree(): Promise<NavigationMenuNode[]> {
+  try {
+    const rows = await query<NavigationMenuRow>(
+      `SELECT * FROM navigation_menus
+       WHERE is_active = TRUE
+       ORDER BY COALESCE(parent_id, 0) ASC, order_index ASC, id ASC`
+    );
+    if (rows.length === 0) return [];
+
+    const map = new Map<number, NavigationMenuNode>();
+    const roots: NavigationMenuNode[] = [];
+
+    for (const row of rows) {
+      map.set(row.id, { ...row, children: [] });
+    }
+    for (const row of rows) {
+      const node = map.get(row.id)!;
+      if (row.parent_id !== null && map.has(row.parent_id)) {
+        map.get(row.parent_id)!.children.push(node);
+      } else if (row.parent_id === null) {
+        roots.push(node);
+      }
+    }
+    return roots;
+  } catch {
+    return [];
   }
 }

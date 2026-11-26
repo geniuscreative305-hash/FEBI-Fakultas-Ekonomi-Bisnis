@@ -43,3 +43,5 @@
   - Halaman Publik lengkap tanpa login (`/`, `/profil/[slug]`, `/profil/dosen`, `/akademik/[prodi]`, `/akademik/kalender`, `/dokumen`, `/berita`, `/berita/[slug]`, `/kontak`).
   - Panel Pengelola Rahasia (`/[secretAdminPath]`) dengan CRUD penuh dan Dashboard Audit Keamanan (`/keamanan`).
   - Migrasi database dari MySQL (`mysql2`) ke **Neon Serverless PostgreSQL** (`@neondatabase/serverless`) dan migrasi upload media/PDF dari local filesystem (`public/uploads`) ke **Vercel Blob** (`@vercel/blob`) untuk kesiapan hosting Vercel.
+  - Perbaikan Error 500 di Vercel Serverless (mengganti `isomorphic-dompurify` ke `sanitize-html`), penambahan `not-found.tsx` serta rute `/halaman/[slug]`, `/prodi/[slug]`, `/fasilitas`, `/dosen`, `/kalender-akademik`.
+  - Penambahan tabel `pages` & `navigation_menus` (`migration_pages_menus.sql`), API `/api/pages` & `/api/menus`, serta menu **Halaman (Pages)** & **Manajemen Menu** di FEBI CMS dan `MainNavbar` dinamis.

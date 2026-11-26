@@ -12,7 +12,9 @@ import {
   GearSix,
   GraduationCap,
   Images,
+  Layout,
   List,
+  ListBullets,
   ShieldWarning,
   SignOut,
   SquaresFour,
@@ -42,6 +44,8 @@ export function AdminShell({
 
   const navItems = [
     { label: 'Dashboard', href: base, icon: SquaresFour },
+    { label: 'Halaman (Pages)', href: `${base}/pages`, icon: Layout },
+    { label: 'Manajemen Menu', href: `${base}/menus`, icon: ListBullets },
     { label: 'Halaman Profil', href: `${base}/halaman`, icon: FileText },
     { label: 'Program Studi', href: `${base}/prodi`, icon: GraduationCap },
     { label: 'Dosen & Tendik', href: `${base}/dosen`, icon: ChalkboardTeacher },

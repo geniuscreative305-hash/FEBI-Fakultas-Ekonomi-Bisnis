@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   CaretDown,
   List,
@@ -10,19 +10,206 @@ import {
   ShieldCheck,
   X,
 } from '@phosphor-icons/react';
-import type { ProgramRow } from '@/lib/types';
+import type { NavigationMenuNode, ProgramRow } from '@/lib/types';
 
 interface MainNavbarProps {
   programs: ProgramRow[];
+  menus?: NavigationMenuNode[];
 }
 
-export function MainNavbar({ programs }: MainNavbarProps) {
+export function MainNavbar({ programs, menus = [] }: MainNavbarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<'profil' | 'akademik' | null>(null);
+  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
+  const [mobileAccordionId, setMobileAccordionId] = useState<number | null>(null);
+
+  const fallbackMenus: NavigationMenuNode[] = useMemo(
+    () => [
+      {
+        id: 1,
+        label: 'Beranda',
+        url: '/',
+        target_type: 'internal',
+        parent_id: null,
+        order_index: 1,
+        is_active: true,
+        open_in_new_tab: false,
+        children: [],
+      },
+      {
+        id: 2,
+        label: 'Profil',
+        url: '/profil/visi-misi',
+        target_type: 'page',
+        parent_id: null,
+        order_index: 2,
+        is_active: true,
+        open_in_new_tab: false,
+        children: [
+          {
+            id: 21,
+            label: 'Visi, Misi & Tujuan',
+            url: '/profil/visi-misi',
+            target_type: 'page',
+            parent_id: 2,
+            order_index: 1,
+            is_active: true,
+            open_in_new_tab: false,
+            children: [],
+          },
+          {
+            id: 22,
+            label: 'Sejarah Fakultas',
+            url: '/profil/sejarah',
+            target_type: 'page',
+            parent_id: 2,
+            order_index: 2,
+            is_active: true,
+            open_in_new_tab: false,
+            children: [],
+          },
+          {
+            id: 23,
+            label: 'Struktur Organisasi',
+            url: '/profil/struktur-organisasi',
+            target_type: 'page',
+            parent_id: 2,
+            order_index: 3,
+            is_active: true,
+            open_in_new_tab: false,
+            children: [],
+          },
+          {
+            id: 24,
+            label: 'Direktori Dosen & Tendik',
+            url: '/dosen',
+            target_type: 'internal',
+            parent_id: 2,
+            order_index: 4,
+            is_active: true,
+            open_in_new_tab: false,
+            children: [],
+          },
+        ],
+      },
+      {
+        id: 3,
+        label: 'Akademik',
+        url: '/akademik/ekonomi-syariah',
+        target_type: 'internal',
+        parent_id: null,
+        order_index: 3,
+        is_active: true,
+        open_in_new_tab: false,
+        children: [
+          ...programs.map((p, idx) => ({
+            id: 300 + idx,
+            label: `${p.degree} ${p.prodi_name}`,
+            url: `/prodi/${p.slug}`,
+            target_type: 'prodi' as const,
+            parent_id: 3,
+            order_index: idx + 1,
+            is_active: true,
+            open_in_new_tab: false,
+            children: [],
+          })),
+          {
+            id: 399,
+            label: 'Kalender Akademik',
+            url: '/kalender-akademik',
+            target_type: 'internal',
+            parent_id: 3,
+            order_index: 99,
+            is_active: true,
+            open_in_new_tab: false,
+            children: [],
+          },
+        ],
+      },
+      {
+        id: 4,
+        label: 'Fasilitas',
+        url: '/fasilitas',
+        target_type: 'internal',
+        parent_id: null,
+        order_index: 4,
+        is_active: true,
+        open_in_new_tab: false,
+        children: [],
+      },
+      {
+        id: 5,
+        label: 'Dokumen',
+        url: '/dokumen',
+        target_type: 'internal',
+        parent_id: null,
+        order_index: 5,
+        is_active: true,
+        open_in_new_tab: false,
+        children: [],
+      },
+      {
+        id: 6,
+        label: 'Berita',
+        url: '/berita',
+        target_type: 'internal',
+        parent_id: null,
+        order_index: 6,
+        is_active: true,
+        open_in_new_tab: false,
+        children: [],
+      },
+      {
+        id: 7,
+        label: 'Kontak',
+        url: '/kontak',
+        target_type: 'internal',
+        parent_id: null,
+        order_index: 7,
+        is_active: true,
+        open_in_new_tab: false,
+        children: [],
+      },
+    ],
+    [programs]
+  );
+
+  const activeMenus = menus.length > 0 ? menus : fallbackMenus;
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
+    href === '/' ? pathname === '/' : href.startsWith('/') && pathname.startsWith(href);
+
+  const isNodeActive = (node: NavigationMenuNode) =>
+    isActive(node.url) || node.children.some((child) => isActive(child.url));
+
+  const renderNavLink = (
+    node: NavigationMenuNode,
+    className: string,
+    onClick?: () => void
+  ) => {
+    const external = /^https?:\/\//i.test(node.url);
+    const newTab = Boolean(node.open_in_new_tab);
+
+    if (external || newTab) {
+      return (
+        <a
+          href={node.url}
+          target={newTab ? '_blank' : undefined}
+          rel={newTab ? 'noopener noreferrer' : undefined}
+          onClick={onClick}
+          className={className}
+        >
+          {node.label}
+        </a>
+      );
+    }
+
+    return (
+      <Link href={node.url} onClick={onClick} className={className}>
+        {node.label}
+      </Link>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm">
@@ -42,164 +229,71 @@ export function MainNavbar({ programs }: MainNavbarProps) {
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
+        {/* Desktop Navigation (Dinamis dari navigation_menus) */}
         <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-1">
-          <Link
-            href="/"
-            className={`px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-              isActive('/')
-                ? 'text-febi-green bg-febi-green-soft'
-                : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
-            }`}
-          >
-            Beranda
-          </Link>
+          {activeMenus.map((node) => {
+            const hasChildren = node.children && node.children.length > 0;
+            const active = isNodeActive(node);
 
-          {/* Dropdown Profil */}
-          <div
-            className="relative"
-            onMouseEnter={() => setOpenDropdown('profil')}
-            onMouseLeave={() => setOpenDropdown(null)}
-          >
-            <button
-              type="button"
-              onClick={() => setOpenDropdown(openDropdown === 'profil' ? null : 'profil')}
-              aria-expanded={openDropdown === 'profil'}
-              className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-                isActive('/profil')
-                  ? 'text-febi-green bg-febi-green-soft'
-                  : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
-              }`}
-            >
-              <span>Profil</span>
-              <CaretDown size={14} weight="bold" aria-hidden="true" />
-            </button>
-            {openDropdown === 'profil' && (
-              <div className="absolute left-0 top-full pt-1.5 w-60 z-50">
-                <div className="rounded-xl bg-white border border-slate-200 shadow-lg py-2">
-                  <Link
-                    href="/profil/visi-misi"
-                    onClick={() => setOpenDropdown(null)}
-                    className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-febi-green-soft hover:text-febi-green transition-colors"
-                  >
-                    Visi, Misi &amp; Tujuan
-                  </Link>
-                  <Link
-                    href="/profil/sejarah"
-                    onClick={() => setOpenDropdown(null)}
-                    className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-febi-green-soft hover:text-febi-green transition-colors"
-                  >
-                    Sejarah Fakultas
-                  </Link>
-                  <Link
-                    href="/profil/struktur-organisasi"
-                    onClick={() => setOpenDropdown(null)}
-                    className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-febi-green-soft hover:text-febi-green transition-colors"
-                  >
-                    Struktur Organisasi
-                  </Link>
-                  <Link
-                    href="/profil/dosen"
-                    onClick={() => setOpenDropdown(null)}
-                    className="block px-4 py-2.5 text-sm font-semibold text-febi-green hover:bg-febi-green-soft transition-colors border-t border-slate-100 mt-1 pt-2.5"
-                  >
-                    Direktori Dosen &amp; Tendik
-                  </Link>
+            if (!hasChildren) {
+              return (
+                <div key={node.id}>
+                  {renderNavLink(
+                    node,
+                    `px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 inline-block ${
+                      active
+                        ? 'text-febi-green bg-febi-green-soft'
+                        : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
+                    }`
+                  )}
                 </div>
-              </div>
-            )}
-          </div>
+              );
+            }
 
-          {/* Dropdown Akademik */}
-          <div
-            className="relative"
-            onMouseEnter={() => setOpenDropdown('akademik')}
-            onMouseLeave={() => setOpenDropdown(null)}
-          >
-            <button
-              type="button"
-              onClick={() => setOpenDropdown(openDropdown === 'akademik' ? null : 'akademik')}
-              aria-expanded={openDropdown === 'akademik'}
-              className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-                isActive('/akademik')
-                  ? 'text-febi-green bg-febi-green-soft'
-                  : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
-              }`}
-            >
-              <span>Akademik</span>
-              <CaretDown size={14} weight="bold" aria-hidden="true" />
-            </button>
-            {openDropdown === 'akademik' && (
-              <div className="absolute left-0 top-full pt-1.5 w-64 z-50">
-                <div className="rounded-xl bg-white border border-slate-200 shadow-lg py-2">
-                  <div className="px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Program Studi
+            return (
+              <div
+                key={node.id}
+                className="relative"
+                onMouseEnter={() => setOpenDropdownId(node.id)}
+                onMouseLeave={() => setOpenDropdownId(null)}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenDropdownId(openDropdownId === node.id ? null : node.id)
+                  }
+                  aria-expanded={openDropdownId === node.id}
+                  className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
+                    active
+                      ? 'text-febi-green bg-febi-green-soft'
+                      : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
+                  }`}
+                >
+                  <span>{node.label}</span>
+                  <CaretDown size={14} weight="bold" aria-hidden="true" />
+                </button>
+                {openDropdownId === node.id && (
+                  <div className="absolute left-0 top-full pt-1.5 w-64 z-50">
+                    <div className="rounded-xl bg-white border border-slate-200 shadow-lg py-2">
+                      {node.children.map((child) => (
+                        <div key={child.id}>
+                          {renderNavLink(
+                            child,
+                            `block px-4 py-2.5 text-sm transition-colors ${
+                              isActive(child.url)
+                                ? 'bg-febi-green-soft text-febi-green font-semibold'
+                                : 'text-slate-700 hover:bg-febi-green-soft hover:text-febi-green'
+                            }`,
+                            () => setOpenDropdownId(null)
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  {programs.map((p) => (
-                    <Link
-                      key={p.slug}
-                      href={`/akademik/${p.slug}`}
-                      onClick={() => setOpenDropdown(null)}
-                      className="block px-4 py-2 text-sm text-slate-700 hover:bg-febi-green-soft hover:text-febi-green transition-colors"
-                    >
-                      {p.degree} {p.prodi_name}
-                    </Link>
-                  ))}
-                  <Link
-                    href="/akademik/kalender"
-                    onClick={() => setOpenDropdown(null)}
-                    className="block px-4 py-2.5 text-sm font-semibold text-febi-green hover:bg-febi-green-soft transition-colors border-t border-slate-100 mt-1 pt-2.5"
-                  >
-                    Kalender Akademik
-                  </Link>
-                </div>
+                )}
               </div>
-            )}
-          </div>
-
-          <Link
-            href="/profil/fasilitas"
-            className={`px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-              pathname === '/profil/fasilitas'
-                ? 'text-febi-green bg-febi-green-soft'
-                : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
-            }`}
-          >
-            Fasilitas
-          </Link>
-
-          <Link
-            href="/dokumen"
-            className={`px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-              isActive('/dokumen')
-                ? 'text-febi-green bg-febi-green-soft'
-                : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
-            }`}
-          >
-            Dokumen
-          </Link>
-
-          <Link
-            href="/berita"
-            className={`px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-              isActive('/berita')
-                ? 'text-febi-green bg-febi-green-soft'
-                : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
-            }`}
-          >
-            Berita
-          </Link>
-
-          <Link
-            href="/kontak"
-            className={`px-3.5 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-              isActive('/kontak')
-                ? 'text-febi-green bg-febi-green-soft'
-                : 'text-slate-700 hover:text-febi-green hover:bg-slate-50'
-            }`}
-          >
-            Kontak
-          </Link>
+            );
+          })}
 
           <Link
             href="/berita"
@@ -224,86 +318,61 @@ export function MainNavbar({ programs }: MainNavbarProps) {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
-          <Link
-            href="/"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-febi-green-soft"
-          >
-            Beranda
-          </Link>
-          <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-400">
-            Profil
-          </div>
-          <Link
-            href="/profil/visi-misi"
-            onClick={() => setMobileOpen(false)}
-            className="block pl-6 pr-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-febi-green-soft"
-          >
-            Visi, Misi &amp; Tujuan
-          </Link>
-          <Link
-            href="/profil/sejarah"
-            onClick={() => setMobileOpen(false)}
-            className="block pl-6 pr-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-febi-green-soft"
-          >
-            Sejarah Fakultas
-          </Link>
-          <Link
-            href="/profil/dosen"
-            onClick={() => setMobileOpen(false)}
-            className="block pl-6 pr-3 py-2 rounded-lg text-sm font-semibold text-febi-green hover:bg-febi-green-soft"
-          >
-            Direktori Dosen &amp; Tendik
-          </Link>
-          <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-400">
-            Akademik
-          </div>
-          {programs.map((p) => (
-            <Link
-              key={p.slug}
-              href={`/akademik/${p.slug}`}
-              onClick={() => setMobileOpen(false)}
-              className="block pl-6 pr-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-febi-green-soft"
-            >
-              {p.degree} {p.prodi_name}
-            </Link>
-          ))}
-          <Link
-            href="/akademik/kalender"
-            onClick={() => setMobileOpen(false)}
-            className="block pl-6 pr-3 py-2 rounded-lg text-sm font-semibold text-febi-green hover:bg-febi-green-soft"
-          >
-            Kalender Akademik
-          </Link>
-          <Link
-            href="/profil/fasilitas"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-febi-green-soft"
-          >
-            Fasilitas &amp; Layanan
-          </Link>
-          <Link
-            href="/dokumen"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-febi-green-soft"
-          >
-            Repositori Dokumen
-          </Link>
-          <Link
-            href="/berita"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-febi-green-soft"
-          >
-            Portal Berita
-          </Link>
-          <Link
-            href="/kontak"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-febi-green-soft"
-          >
-            Kontak
-          </Link>
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1.5 shadow-lg max-h-[80vh] overflow-y-auto">
+          {activeMenus.map((node) => {
+            const hasChildren = node.children && node.children.length > 0;
+            const expanded = mobileAccordionId === node.id;
+
+            if (!hasChildren) {
+              return (
+                <div key={node.id}>
+                  {renderNavLink(
+                    node,
+                    `block px-3 py-2.5 rounded-lg text-sm font-semibold ${
+                      isActive(node.url)
+                        ? 'bg-febi-green-soft text-febi-green'
+                        : 'text-slate-800 hover:bg-febi-green-soft'
+                    }`,
+                    () => setMobileOpen(false)
+                  )}
+                </div>
+              );
+            }
+
+            return (
+              <div key={node.id} className="rounded-lg border border-slate-100 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileAccordionId(expanded ? null : node.id)}
+                  className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-febi-green-soft"
+                >
+                  <span>{node.label}</span>
+                  <CaretDown
+                    size={15}
+                    className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {expanded && (
+                  <div className="bg-slate-50/70 px-2 pb-2 space-y-1">
+                    {node.children.map((child) => (
+                      <div key={child.id}>
+                        {renderNavLink(
+                          child,
+                          `block pl-4 pr-3 py-2 rounded-lg text-sm ${
+                            isActive(child.url)
+                              ? 'bg-febi-green-soft text-febi-green font-semibold'
+                              : 'text-slate-700 hover:bg-febi-green-soft'
+                          }`,
+                          () => setMobileOpen(false)
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </header>
