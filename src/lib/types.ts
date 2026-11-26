@@ -164,3 +164,19 @@ export interface NavigationMenuRow {
 export interface NavigationMenuNode extends NavigationMenuRow {
   children: NavigationMenuNode[];
 }
+
+export interface HeroSlideRow {
+  id: number;
+  badge_label: string;
+  title: string;
+  description: string;
+  image_url: string;
+  cta1_text: string;
+  cta1_url: string;
+  cta2_text: string;
+  cta2_url: string;
+  order_index: number;
+  is_active: boolean;
+  created_at: Date | string;
+  updated_at: Date | string;
+}

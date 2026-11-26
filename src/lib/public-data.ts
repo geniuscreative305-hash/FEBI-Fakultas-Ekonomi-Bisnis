@@ -5,6 +5,7 @@ import type {
   DynamicPageRow,
   EventRow,
   GalleryRow,
+  HeroSlideRow,
   LecturerRow,
   NavigationMenuNode,
   NavigationMenuRow,
@@ -329,6 +330,16 @@ export async function getNavigationMenusTree(): Promise<NavigationMenuNode[]> {
       }
     }
     return roots;
+  } catch {
+    return [];
+  }
+}
+
+export async function getHeroSlides(): Promise<HeroSlideRow[]> {
+  try {
+    return await query<HeroSlideRow>(
+      'SELECT * FROM hero_slides WHERE is_active = TRUE ORDER BY order_index ASC, id ASC LIMIT 10'
+    );
   } catch {
     return [];
   }

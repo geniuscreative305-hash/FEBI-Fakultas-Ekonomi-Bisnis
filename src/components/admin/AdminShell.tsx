@@ -17,6 +17,7 @@ import {
   ListBullets,
   ShieldWarning,
   SignOut,
+  Slideshow,
   SquaresFour,
   X,
 } from '@phosphor-icons/react';
@@ -44,6 +45,7 @@ export function AdminShell({
 
   const navItems = [
     { label: 'Dashboard', href: base, icon: SquaresFour },
+    { label: 'Hero Slider', href: `${base}/hero`, icon: Slideshow },
     { label: 'Halaman (Pages)', href: `${base}/pages`, icon: Layout },
     { label: 'Manajemen Menu', href: `${base}/menus`, icon: ListBullets },
     { label: 'Halaman Profil', href: `${base}/halaman`, icon: FileText },

@@ -121,10 +121,14 @@ async function requireAuth(req: NextRequest) {
 
 function revalidatePublicRoutes() {
   revalidatePath('/', 'layout');
+  revalidatePath('/');
   revalidatePath('/berita');
   revalidatePath('/dokumen');
+  revalidatePath('/fasilitas');
+  revalidatePath('/dosen');
   revalidatePath('/profil/dosen');
   revalidatePath('/akademik/kalender');
+  revalidatePath('/kalender-akademik');
 }
 
 export async function GET(

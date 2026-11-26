@@ -13,8 +13,12 @@ import {
   Scales,
   UsersThree,
 } from '@phosphor-icons/react/dist/ssr';
+import { GalleryGridWithLightbox } from '@/components/public/GalleryGridWithLightbox';
+import { HeroSlider } from '@/components/public/HeroSlider';
+import { ScrollReveal } from '@/components/public/ScrollReveal';
 import {
   getGalleryItems,
+  getHeroSlides,
   getPostsPaginated,
   getPrograms,
   getSiteSettings,
@@ -78,11 +82,12 @@ const FACILITIES = [
 ];
 
 export default async function HomePage() {
-  const [settings, programs, gallery, postsData] = await Promise.all([
+  const [settings, programs, gallery, postsData, heroSlides] = await Promise.all([
     getSiteSettings(),
     getPrograms(),
     getGalleryItems(5),
     getPostsPaginated({ page: 1, pageSize: 3 }),
+    getHeroSlides(),
   ]);
 
   const stats = [
@@ -94,69 +99,23 @@ export default async function HomePage() {
 
   return (
     <div className="bg-white">
-      {/* 1. Hero Banner Full Width */}
-      <section className="relative bg-febi-green text-white overflow-hidden">
-        <div
-          className="absolute inset-0 bg-gradient-to-br from-[#0B251C] via-[#11382B] to-[#1D5441]"
-          aria-hidden="true"
-        />
-        {/* Subtle geometric architectural grid pattern */}
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 1px 1px, rgba(245, 184, 65, 0.5) 1px, transparent 0)',
-            backgroundSize: '28px 28px',
-          }}
-          aria-hidden="true"
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-28 lg:pt-24 lg:pb-36">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-febi-gold text-xs font-semibold uppercase tracking-wider mb-6">
-              Fakultas Ekonomi dan Bisnis Islam
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.12] tracking-tight text-white">
-              Membangun Peradaban{' '}
-              <span className="text-febi-gold">Ekonomi Syariah</span> yang Unggul
-            </h1>
-            <p className="mt-5 text-base sm:text-lg text-white/85 leading-relaxed max-w-2xl">
-              {settings.site_tagline}. Pusat pendidikan tinggi ekonomi, perbankan, akuntansi,
-              dan manajemen bisnis syariah berstandar nasional dan internasional.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a
-                href={settings.pmb_url || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-febi-gold hover:bg-febi-gold-hover text-febi-green font-bold text-sm shadow-md transition-all duration-200"
-              >
-                <span>Pendaftaran Mahasiswa Baru</span>
-                <ArrowRight size={18} weight="bold" aria-hidden="true" />
-              </a>
-              <Link
-                href="/profil/visi-misi"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-white/35 bg-white/5 hover:bg-white/15 text-white font-semibold text-sm transition-all duration-200"
-              >
-                <span>Jelajahi Profil Fakultas</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1. Hero Image Carousel / Slider */}
+      <HeroSlider
+        slides={heroSlides}
+        siteTagline={settings.site_tagline}
+        pmbUrl={settings.pmb_url}
+      />
 
       {/* 2. Floating 5-Pillar Strip */}
       <section aria-label="Pilar Keunggulan FEBI" className="relative z-20 -mt-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+        <ScrollReveal className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 bg-white rounded-2xl border border-slate-200/90 shadow-xl p-5 sm:p-6">
             {PILLAR_CARDS.map((pillar) => {
               const IconComponent = pillar.icon;
               return (
                 <div
                   key={pillar.title}
-                  className="flex items-start gap-3.5 p-2 rounded-xl hover:bg-febi-bg transition-colors"
+                  className="flex items-start gap-3.5 p-2 rounded-xl hover:bg-febi-bg transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <div className="w-10 h-10 rounded-lg bg-febi-green-soft text-febi-green flex items-center justify-center shrink-0">
                     <IconComponent size={22} weight="duotone" aria-hidden="true" />
@@ -173,12 +132,12 @@ export default async function HomePage() {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 3. Welcome & Statistik Fakultas */}
       <section className="py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <ScrollReveal className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Kolom Kiri: Visual Kegiatan Akademik */}
           <div className="lg:col-span-5">
             <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-febi-green p-8 text-white shadow-lg">
@@ -224,7 +183,7 @@ export default async function HomePage() {
                 return (
                   <div
                     key={item.label}
-                    className="rounded-xl border border-slate-200 bg-febi-bg p-4"
+                    className="rounded-xl border border-slate-200 bg-febi-bg p-4 hover:border-febi-gold/70 hover:shadow-sm transition-all duration-300"
                   >
                     <StatIcon size={22} className="text-febi-green mb-2" weight="duotone" aria-hidden="true" />
                     <p className="font-serif text-xl sm:text-2xl font-bold text-febi-green">
@@ -239,25 +198,25 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/profil/visi-misi"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-febi-green hover:bg-febi-green-light text-white text-sm font-semibold transition-colors"
+                className="group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-febi-green hover:bg-febi-green-light text-white text-sm font-semibold transition-all duration-300 active:scale-95"
               >
                 <span>Baca Profil Lengkap</span>
-                <ArrowRight size={16} aria-hidden="true" />
+                <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <Link
                 href="/profil/dosen"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-300 hover:border-febi-green text-febi-green text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-300 hover:border-febi-green text-febi-green text-sm font-semibold transition-all duration-300 active:scale-95"
               >
                 <span>Direktori Dosen &amp; Tendik</span>
               </Link>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 4. Eksplorasi Akademik & Program Studi */}
       <section className="py-16 bg-febi-bg border-y border-slate-200/70 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+        <ScrollReveal className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-febi-gold">
@@ -269,10 +228,10 @@ export default async function HomePage() {
             </div>
             <Link
               href="/akademik/kalender"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-febi-green hover:underline"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-febi-green hover:underline"
             >
               <span>Lihat Kalender Akademik</span>
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </Link>
           </div>
 
@@ -280,42 +239,53 @@ export default async function HomePage() {
             {programs.map((prodi) => (
               <Link
                 key={prodi.id}
-                href={`/akademik/${prodi.slug}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md hover:border-febi-green/40 transition-all duration-200 flex flex-col justify-between"
+                href={`/prodi/${prodi.slug}`}
+                className="group rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-febi-gold/70 transition-all duration-300 flex flex-col justify-between"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="w-11 h-11 rounded-xl bg-febi-green-soft text-febi-green flex items-center justify-center group-hover:bg-febi-green group-hover:text-febi-gold transition-colors">
-                      <GraduationCap size={24} weight="duotone" aria-hidden="true" />
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-febi-gold/20 text-febi-green text-xs font-bold">
-                      {prodi.degree} · {prodi.accreditation}
-                    </span>
+                {prodi.thumbnail ? (
+                  <div className="h-36 bg-febi-green-soft overflow-hidden">
+                    <img
+                      src={prodi.thumbnail}
+                      alt={prodi.prodi_name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
-                  <h3 className="font-serif text-xl font-bold text-febi-green group-hover:text-febi-green-light">
-                    {prodi.prodi_name}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                    {prodi.vision_mission}
-                  </p>
-                </div>
-                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-febi-green">
-                  <span>Detail Kurikulum</span>
-                  <ArrowRight
-                    size={15}
-                    className="group-hover:translate-x-1 transition-transform"
-                    aria-hidden="true"
-                  />
+                ) : null}
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="w-11 h-11 rounded-xl bg-febi-green-soft text-febi-green flex items-center justify-center group-hover:bg-febi-green group-hover:text-febi-gold transition-colors">
+                        <GraduationCap size={24} weight="duotone" aria-hidden="true" />
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-febi-gold/20 text-febi-green text-xs font-bold">
+                        {prodi.degree} · {prodi.accreditation}
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-xl font-bold text-febi-green group-hover:text-febi-green-light">
+                      {prodi.prodi_name}
+                    </h3>
+                    <p className="mt-2 text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                      {prodi.vision_mission}
+                    </p>
+                  </div>
+                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-febi-green">
+                    <span>Detail Kurikulum</span>
+                    <ArrowRight
+                      size={15}
+                      className="group-hover:translate-x-1 transition-transform duration-300"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
               </Link>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 5. Fasilitas & Sarana Prasarana (Grid 4 Kolom) */}
       <section className="py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+        <ScrollReveal className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-xs font-bold uppercase tracking-widest text-febi-gold">
               Sarana &amp; Prasarana
@@ -335,7 +305,7 @@ export default async function HomePage() {
               return (
                 <div
                   key={fac.title}
-                  className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                  className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-febi-gold/70 transition-all duration-300"
                 >
                   <div className="h-36 bg-gradient-to-br from-febi-green to-febi-green-light p-5 flex flex-col justify-between text-white">
                     <span className="self-start px-2.5 py-1 rounded-md bg-white/15 text-[11px] font-semibold">
@@ -355,7 +325,7 @@ export default async function HomePage() {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 6. Galeri Aktivitas & Berita Terbaru */}
@@ -363,7 +333,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto space-y-14">
           {/* Galeri */}
           {gallery.length > 0 && (
-            <div>
+            <ScrollReveal>
               <div className="flex items-end justify-between gap-4 mb-6">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-febi-gold">
@@ -373,34 +343,20 @@ export default async function HomePage() {
                     Galeri Aktivitas Mahasiswa &amp; Fakultas
                   </h2>
                 </div>
+                <Link
+                  href="/fasilitas"
+                  className="group inline-flex items-center gap-1.5 text-sm font-semibold text-febi-green hover:underline"
+                >
+                  <span>Lihat Semua Galeri</span>
+                  <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                {gallery.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm"
-                  >
-                    <div className="h-32 bg-febi-green-soft flex items-center justify-center p-4 text-center">
-                      <span className="text-xs font-bold uppercase tracking-wider text-febi-green">
-                        {item.category}
-                      </span>
-                    </div>
-                    <div className="p-3.5">
-                      <h3 className="text-sm font-bold text-slate-800 line-clamp-1">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 line-clamp-2">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+              <GalleryGridWithLightbox items={gallery} columns={5} />
+            </ScrollReveal>
           )}
 
           {/* Berita Terbaru */}
-          <div>
+          <ScrollReveal delayMs={100}>
             <div className="flex items-end justify-between gap-4 mb-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-febi-gold">
@@ -412,10 +368,10 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/berita"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-febi-green hover:underline"
+                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-febi-green hover:underline"
               >
                 <span>Semua Berita</span>
-                <ArrowRight size={15} aria-hidden="true" />
+                <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </div>
 
@@ -424,36 +380,47 @@ export default async function HomePage() {
                 <Link
                   key={post.id}
                   href={`/berita/${post.slug}`}
-                  className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                  className="group rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-febi-gold/70 transition-all duration-300 flex flex-col justify-between"
                 >
-                  <div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
-                      <span className="px-2.5 py-0.5 rounded-full bg-febi-green-soft text-febi-green font-semibold">
-                        {post.category_name || 'Berita'}
-                      </span>
-                      <span>{String(post.published_at).slice(0, 10)}</span>
+                  {post.thumbnail && (
+                    <div className="aspect-video bg-febi-green-soft overflow-hidden">
+                      <img
+                        src={post.thumbnail}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     </div>
-                    <h3 className="font-serif text-lg font-bold text-febi-green group-hover:text-febi-green-light line-clamp-2">
-                      {post.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                      {post.excerpt}
-                    </p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-febi-green flex items-center gap-1">
-                    <span>Baca Selengkapnya</span>
-                    <ArrowRight size={14} aria-hidden="true" />
+                  )}
+                  <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
+                        <span className="px-2.5 py-0.5 rounded-full bg-febi-green-soft text-febi-green font-semibold">
+                          {post.category_name || 'Berita'}
+                        </span>
+                        <span>{String(post.published_at).slice(0, 10)}</span>
+                      </div>
+                      <h3 className="font-serif text-lg font-bold text-febi-green group-hover:text-febi-green-light line-clamp-2">
+                        {post.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                        {post.excerpt}
+                      </p>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-febi-green flex items-center gap-1">
+                      <span>Baca Selengkapnya</span>
+                      <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                    </div>
                   </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* 7. CTA Banner Hijau Tua Membulat */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-febi-green text-white px-6 py-12 sm:px-12 sm:py-14 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <ScrollReveal className="max-w-7xl mx-auto rounded-3xl bg-febi-green text-white px-6 py-12 sm:px-12 sm:py-14 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-febi-gold">
               Penerimaan Mahasiswa Baru
@@ -471,21 +438,20 @@ export default async function HomePage() {
               href={settings.pmb_url || '#'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-febi-gold hover:bg-febi-gold-hover text-febi-green font-bold text-sm transition-colors"
+              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-febi-gold hover:bg-febi-gold-hover text-febi-green font-bold text-sm transition-all duration-300 active:scale-95"
             >
               <span>Daftar PMB Online</span>
-              <ArrowRight size={17} weight="bold" aria-hidden="true" />
+              <ArrowRight size={17} weight="bold" className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </a>
             <Link
               href="/dokumen"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/30 hover:bg-white/10 text-white font-semibold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/30 hover:bg-white/10 text-white font-semibold text-sm transition-all duration-300 active:scale-95"
             >
               <span>Unduh Pedoman</span>
             </Link>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );
 }
-

@@ -303,6 +303,15 @@ export function CrudManager({
                     </label>
                   ) : field.type === 'upload-image' || field.type === 'upload-pdf' ? (
                     <div className="space-y-2">
+                      {field.type === 'upload-image' && Boolean(formData[field.name]) && (
+                        <div className="relative w-full max-w-xs aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                          <img
+                            src={String(formData[field.name])}
+                            alt={`Pratinjau ${field.label}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
                       <input
                         type="text"
                         value={String(formData[field.name] ?? '')}

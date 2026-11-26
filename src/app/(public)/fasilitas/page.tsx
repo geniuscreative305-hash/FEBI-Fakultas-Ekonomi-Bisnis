@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CaretRight, House, Images } from '@phosphor-icons/react/dist/ssr';
+import { GalleryGridWithLightbox } from '@/components/public/GalleryGridWithLightbox';
 import { getGalleryItems } from '@/lib/public-data';
 
 export const dynamic = 'force-dynamic';
@@ -43,42 +44,9 @@ export default async function FasilitasPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((item) => (
-              <article
-                key={item.id}
-                className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="aspect-video bg-febi-green-soft overflow-hidden">
-                  {item.image_url ? (
-                    <img
-                      src={item.image_url}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-febi-green/40">
-                      <Images size={40} aria-hidden="true" />
-                    </div>
-                  )}
-                </div>
-                <div className="p-5">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-febi-green-soft text-febi-green text-xs font-bold mb-2">
-                    {item.category}
-                  </span>
-                  <h2 className="font-serif text-lg font-bold text-febi-green mb-1.5">
-                    {item.title}
-                  </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <GalleryGridWithLightbox items={items} columns={3} />
         )}
       </div>
     </div>
   );
 }
-
