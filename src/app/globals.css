@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-playfair: 'Playfair Display';
+    --font-jakarta: 'Plus Jakarta Sans';
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color: #1e293b;
+    background-color: #ffffff;
+  }
+
+  body {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-serif-heading {
+    font-family: var(--font-playfair), Georgia, serif;
+  }
+}
+
+.hp-trap-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.prose-febi h2 {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #11382b;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-febi h3 {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #164234;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-febi p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: #334155;
+}
+
+.prose-febi ul,
+.prose-febi ol {
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+  color: #334155;
+}
+
+.prose-febi ul {
+  list-style-type: disc;
+}
+
+.prose-febi ol {
+  list-style-type: decimal;
+}
+
+.prose-febi li {
+  margin-bottom: 0.375rem;
+  line-height: 1.65;
+}
