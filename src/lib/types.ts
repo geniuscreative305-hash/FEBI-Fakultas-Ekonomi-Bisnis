@@ -180,3 +180,12 @@ export interface HeroSlideRow {
   created_at: Date | string;
   updated_at: Date | string;
 }
+
+export interface DeanGalleryPhotoRow {
+  id: number;
+  image_url: string;
+  caption: string;
+  order_index: number;
+  is_active: boolean | number;
+  created_at: Date | string;
+}

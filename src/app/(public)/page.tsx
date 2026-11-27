@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Bank,
   BookOpenText,
-  Buildings,
   Certificate,
   ChalkboardTeacher,
   ChartLineUp,
@@ -11,12 +10,14 @@ import {
   GraduationCap,
   Handshake,
   Scales,
-  UsersThree,
 } from '@phosphor-icons/react/dist/ssr';
+import { DeanPhotoSlider } from '@/components/public/DeanPhotoSlider';
 import { GalleryGridWithLightbox } from '@/components/public/GalleryGridWithLightbox';
 import { HeroSlider } from '@/components/public/HeroSlider';
 import { ScrollReveal } from '@/components/public/ScrollReveal';
+import { StatsSection, type StatItemInput } from '@/components/public/StatsSection';
 import {
+  getDeanGalleryPhotos,
   getGalleryItems,
   getHeroSlides,
   getPostsPaginated,
@@ -82,19 +83,20 @@ const FACILITIES = [
 ];
 
 export default async function HomePage() {
-  const [settings, programs, gallery, postsData, heroSlides] = await Promise.all([
+  const [settings, programs, gallery, postsData, heroSlides, deanPhotos] = await Promise.all([
     getSiteSettings(),
     getPrograms(),
     getGalleryItems(5),
     getPostsPaginated({ page: 1, pageSize: 3 }),
     getHeroSlides(),
+    getDeanGalleryPhotos(),
   ]);
 
-  const stats = [
-    { label: 'Program Studi', value: settings.stat_programs || '4 Prodi', icon: GraduationCap },
-    { label: 'Mahasiswa Aktif', value: settings.stat_students || '2.850+', icon: UsersThree },
-    { label: 'Status Akreditasi', value: settings.stat_accreditation || 'Unggul', icon: Certificate },
-    { label: 'Mitra Industri', value: settings.stat_partners || '45+ Mitra', icon: Buildings },
+  const stats: StatItemInput[] = [
+    { key: 'programs', label: 'Program Studi', value: settings.stat_programs || '4 Prodi', iconName: 'graduation' },
+    { key: 'students', label: 'Mahasiswa Aktif', value: settings.stat_students || '2.850+', iconName: 'users' },
+    { key: 'accreditation', label: 'Status Akreditasi', value: settings.stat_accreditation || 'Unggul', iconName: 'certificate' },
+    { key: 'partners', label: 'Mitra Industri', value: settings.stat_partners || '45+ Mitra', iconName: 'buildings' },
   ];
 
   return (
@@ -138,30 +140,13 @@ export default async function HomePage() {
       {/* 3. Welcome & Statistik Fakultas */}
       <section className="py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Kolom Kiri: Visual Kegiatan Akademik */}
+          {/* Kolom Kiri: Galeri Foto Dinamis Sambutan Dekan */}
           <div className="lg:col-span-5">
-            <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-febi-green p-8 text-white shadow-lg">
-              <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-febi-green-light to-[#0B251C] border border-white/10 p-6 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full bg-febi-gold text-febi-green text-xs font-bold uppercase tracking-wider">
-                    Kampus Ekonomi Islam
-                  </span>
-                  <Buildings size={28} className="text-febi-gold" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="font-serif text-2xl font-bold leading-snug">
-                    Integrasi Keilmuan Ekonomi Modern &amp; Nilai Syariah
-                  </p>
-                  <p className="mt-2 text-sm text-white/80">
-                    {settings.contact_address}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-5 flex items-center justify-between text-xs text-white/80 border-t border-white/10 pt-4">
-                <span>{settings.dean_name}</span>
-                <span className="text-febi-gold font-semibold">{settings.dean_title}</span>
-              </div>
-            </div>
+            <DeanPhotoSlider
+              photos={deanPhotos}
+              deanName={settings.dean_name}
+              deanTitle={settings.dean_title}
+            />
           </div>
 
           {/* Kolom Kanan: Sambutan Dekan + 4 Statistik */}
@@ -176,24 +161,8 @@ export default async function HomePage() {
               {settings.dean_welcome}
             </p>
 
-            {/* 4 Angka Statistik */}
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {stats.map((item) => {
-                const StatIcon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-xl border border-slate-200 bg-febi-bg p-4 hover:border-febi-gold/70 hover:shadow-sm transition-all duration-300"
-                  >
-                    <StatIcon size={22} className="text-febi-green mb-2" weight="duotone" aria-hidden="true" />
-                    <p className="font-serif text-xl sm:text-2xl font-bold text-febi-green">
-                      {item.value}
-                    </p>
-                    <p className="text-xs font-medium text-slate-600 mt-0.5">{item.label}</p>
-                  </div>
-                );
-              })}
-            </div>
+            {/* 4 Angka Statistik dengan Count-Up & Replay */}
+            <StatsSection items={stats} />
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link

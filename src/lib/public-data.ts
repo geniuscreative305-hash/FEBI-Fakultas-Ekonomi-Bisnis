@@ -1,6 +1,7 @@
 import { query } from './db';
 import type {
   CategoryRow,
+  DeanGalleryPhotoRow,
   DocumentRow,
   DynamicPageRow,
   EventRow,
@@ -339,6 +340,16 @@ export async function getHeroSlides(): Promise<HeroSlideRow[]> {
   try {
     return await query<HeroSlideRow>(
       'SELECT * FROM hero_slides WHERE is_active = TRUE ORDER BY order_index ASC, id ASC LIMIT 10'
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function getDeanGalleryPhotos(): Promise<DeanGalleryPhotoRow[]> {
+  try {
+    return await query<DeanGalleryPhotoRow>(
+      'SELECT * FROM dean_gallery_photos WHERE is_active = TRUE ORDER BY order_index ASC, id DESC LIMIT 12'
     );
   } catch {
     return [];

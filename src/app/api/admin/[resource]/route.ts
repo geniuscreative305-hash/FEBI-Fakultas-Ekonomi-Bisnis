@@ -99,6 +99,11 @@ const RESOURCE_MAP: Record<string, ResourceConfig> = {
     orderBy: 'id DESC',
     allowedFields: ['title', 'category', 'description', 'image_url'],
   },
+  dean_gallery: {
+    table: 'dean_gallery_photos',
+    orderBy: 'order_index ASC, id DESC',
+    allowedFields: ['image_url', 'caption', 'order_index', 'is_active'],
+  },
   settings: {
     table: 'febi_core_settings',
     orderBy: 'setting_key ASC',

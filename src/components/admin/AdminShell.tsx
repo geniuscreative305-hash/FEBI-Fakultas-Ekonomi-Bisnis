@@ -55,6 +55,7 @@ export function AdminShell({
     { label: 'Dokumen & SK', href: `${base}/dokumen`, icon: FilePdf },
     { label: 'Berita & Kategori', href: `${base}/berita`, icon: Article },
     { label: 'Galeri Fasilitas', href: `${base}/galeri`, icon: Images },
+    { label: 'Galeri Sambutan Dekan', href: `${base}/galeri-dekan`, icon: Images },
     { label: 'Pengaturan Situs', href: `${base}/pengaturan`, icon: GearSix },
     {
       label: 'Audit Keamanan',
